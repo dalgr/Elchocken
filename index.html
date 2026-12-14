@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elchocken</title>
+<meta name="claude:search" content="Ett satiriskt valspel på svenska om elpriser i Sverige. Spelaren svarar på tolv frågor och balanserar värme, plånbok och miljösamvete medan elbolagens vinst bara växer. Snöig vinternatt med ett rött hus, ett guldmyntstorn och en kabel som leder elen söderut. Liknar ett valbaserat berättelsespel eller politiskt satirspel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef4f8,#0c1320);--ink:light-dark(#141414,#f1f5f9);--red:#a3241a;--red2:light-dark(#7d170f,#c8372a);--ice:light-dark(#dcebf4,#16233a);--gold:#f2b705;--card:light-dark(#fff,#121c2e);--mut:light-dark(#4a5563,#a8b4c4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Bowlby One',Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{max-width:760px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#scene{position:relative;flex:none;height:clamp(150px,34dvh,360px);overflow:hidden;background:#13213b}
+#scene svg,#snow{position:absolute;inset:0;width:100%;height:100%}
+#snow{pointer-events:none}
+#ticker{background:var(--red);color:#fff;overflow:hidden;white-space:nowrap;font-weight:600;font-size:14px;padding:7px 0}
+#ticker span{display:inline-block;padding-left:100%;animation:tick 70s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+#mute{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:13px;font-weight:800}
+#price{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);color:#fff;padding:6px 10px;border-radius:8px;font-size:13px;line-height:1.2}
+#price b{display:block;font-size:22px;color:var(--gold);font-family:'Bowlby One',sans-serif;font-weight:400}
+#price.spike b{animation:spike .5s 3}
+@keyframes spike{50%{transform:scale(1.25);color:#ff5544}}
+</style>
+<div id="app">
+<div id="scene">
+<svg id="svg" viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" aria-label="Ett rött hus i snön en vinternatt, ett torn av guldmynt och en elkabel som leder söderut">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1426"/><stop offset="1" stop-color="#3a5578"/></linearGradient>
+<radialGradient id="frost" cx=".5" cy=".5" r=".75"><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#e8f6ff" stop-opacity=".95"/></radialGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="400" height="230" fill="url(#sky)"/>
+<circle cx="345" cy="38" r="16" fill="#f4f1de"/><circle cx="352" cy="33" r="14" fill="#16233f" opacity=".9"/>
+<path d="M0 160 Q60 130 130 150 T260 145 T400 150 V230 H0Z" fill="#c9d9e6"/>
+<!-- pylon + cable to EU -->
+<g stroke="#7b8ba1" stroke-width="2" fill="none">
+<path d="M318 175 L330 95 L342 175 M322 150 H338 M325 125 H335 M318 112 H342"/>
+</g>
+<path id="cable" d="M318 112 Q300 120 270 116 M342 112 Q372 124 405 118" stroke="#2b3a50" stroke-width="1.6" fill="none"/>
+<path id="flow" d="M342 112 Q372 124 405 118" stroke="#ffe066" stroke-width="2.4" fill="none" stroke-dasharray="3 9"/>
+<g font-family="Archivo,sans-serif" font-weight="800" font-size="9" fill="#fff"><rect x="350" y="128" width="46" height="15" rx="3" fill="#003399"/><text x="373" y="139" text-anchor="middle">→ EU</text></g>
+<!-- coin tower -->
+<g id="tower"></g>
+<g id="ceo"><rect x="-6" y="-2" width="12" height="16" rx="3" fill="#222"/><circle cy="-8" r="6" fill="#f2c9a0"/><rect x="-6" y="-24" width="12" height="11" fill="#111"/><rect x="-9" y="-14" width="18" height="2.5" fill="#111"/><rect x="5" y="-8" width="8" height="2" fill="#8a5a2b"/><circle cx="13.5" cy="-7" r="1.4" fill="#ff7b2e"/><path d="M-6 2 L-13 -4 M6 2 L13 -4" stroke="#222" stroke-width="2.5" stroke-linecap="round"/></g>
+<text id="vlab" x="255" y="222" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="8" fill="#5b4300">ELBOLAGET AB</text>
+<!-- house -->
+<g id="smoke" opacity=".8" fill="#dfe7ee"><circle cx="190" cy="74" r="6"><animate attributeName="cy" values="74;40" dur="4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="4s" repeatCount="indefinite"/></circle><circle cx="194" cy="74" r="8"><animate attributeName="cy" values="74;30" dur="4s" begin="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="4s" begin="2s" repeatCount="indefinite"/></circle></g>
+<rect x="182" y="78" width="16" height="30" fill="#6b1710"/>
+<rect x="60" y="118" width="150" height="88" fill="#a3241a"/>
+<path d="M48 122 L135 66 L222 122Z" fill="#f4f8fb"/><path d="M48 122 L135 66 L222 122" stroke="#d4e2ec" stroke-width="3" fill="none"/>
+<g fill="#fff" stroke="#fff"><rect x="60" y="118" width="150" height="3"/><rect x="60" y="118" width="3" height="88"/><rect x="207" y="118" width="3" height="88"/></g>
+<circle id="wglow" cx="106" cy="155" r="44" fill="url(#glow)"/>
+<rect id="win" x="82" y="136" width="48" height="40" fill="#ffcf6b"/>
+<!-- person -->
+<g id="person"><rect x="96" y="160" width="20" height="16" rx="6" fill="#2f5d8a"/><circle cx="106" cy="152" r="7" fill="#f2c9a0"/>
+<g id="hat"><path d="M98 149 Q106 136 114 149Z" fill="#c8372a"/><circle cx="106" cy="138" r="2.6" fill="#fff"/><rect x="97" y="158" width="18" height="3.5" fill="#c8372a"/></g>
+<g id="blank"><path d="M91 176 Q92 156 106 157 Q120 156 121 176Z" fill="#e3b04b"/><path d="M95 165 H117 M93 171 H119" stroke="#b57f20" stroke-width="1.2"/></g>
+</g>
+<g stroke="#fff" stroke-width="3"><path d="M106 136 V176 M82 156 H130"/></g><rect x="82" y="136" width="48" height="40" fill="none" stroke="#fff" stroke-width="3"/>
+<rect x="155" y="160" width="28" height="46" fill="#5c120c"/><rect x="155" y="160" width="28" height="46" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="177" cy="184" r="1.8" fill="#f2b705"/>
+<g id="ice" fill="#e9f7ff">
+<path d="M66 122 l3 12 l3 -12Z M84 122 l2 9 l2 -9Z M101 122 l3 15 l3 -15Z M123 122 l2 8 l2 -8Z M142 122 l3 13 l3 -13Z M168 122 l2 10 l2 -10Z M190 122 l3 14 l3 -14Z"/></g>
+<!-- thermometer -->
+<g><rect x="228" y="128" width="10" height="62" rx="5" fill="#fff" stroke="#9fb3c4"/><circle cx="233" cy="194" r="8" fill="#e23b2e"/><rect id="merc" x="230.5" y="140" width="5" height="52" fill="#e23b2e"/></g>
+<text id="ttxt" x="233" y="122" text-anchor="middle" font-family="'Bowlby One',sans-serif" font-size="11" fill="#fff">20°</text>
+<rect y="204" width="400" height="26" fill="#eaf2f8"/>
+<rect id="frostR" width="400" height="230" fill="url(#frost)" opacity="0"/>
+</svg>
+<canvas id="snow"></canvas>
+<div id="price">Kvartspris SE4<b id="pv">–</b></div>
+<button id="mute" aria-label="Ljud av/på">LJUD</button>
+</div>
+<div id="ticker"><span id="tk"></span></div>
+
+<style>
+#hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 14px 4px}
+.m{background:var(--card);border-radius:10px;padding:8px 10px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.m small{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.m b{font-family:'Bowlby One',sans-serif;font-weight:400;font-size:19px;display:block;line-height:1.15}
+.bar{height:6px;background:var(--ice);border-radius:3px;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;transition:width .6s}
+#vinst{margin:6px 14px 0;background:#1c1405;color:var(--gold);border-radius:10px;padding:8px 12px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#vinst small{color:#d8c48a;font-size:13px;font-weight:600}
+#vinst b{font-family:'Bowlby One',sans-serif;font-weight:400;font-size:24px}
+.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.12)}}
+</style>
+<div id="hud" hidden>
+<div class="m"><small>Inomhusvärme</small><b id="hT">20°C</b><div class="bar"><i id="bT" style="background:#e23b2e"></i></div></div>
+<div class="m"><small>Plånbok</small><b id="hP">22 000 kr</b><div class="bar"><i id="bP" style="background:#2e8b57"></i></div></div>
+<div class="m"><small>Miljösamvete</small><b id="hM">50 %</b><div class="bar"><i id="bM" style="background:#3a86c8"></i></div></div>
+</div>
+<div id="vinst" hidden><small>Elbolagens vinst i år</small><b id="hV">38,0 mdr kr</b></div>
+
+<style>
+main{flex:1;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.card{background:var(--card);border-radius:14px;padding:18px 18px 16px;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.kick{color:var(--red2);font-weight:800;font-size:14px}
+.card h2{font-size:clamp(26px,6vw,38px);margin:4px 0 10px}
+.card p{margin:0 0 14px;font-size:17px;max-width:62ch}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:10px;padding:12px 14px;min-height:52px;font-weight:600;font-size:16px;transition:transform .12s,background .12s}
+.opt:hover{background:var(--ice);transform:translateX(4px)}
+.big{display:inline-block;border:0;background:var(--red);color:#fff;border-radius:10px;padding:14px 26px;font-family:'Bowlby One',sans-serif;font-size:20px;min-height:52px}
+.big:hover{background:var(--red2)}
+.ghost{border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:10px;padding:12px 18px;font-weight:800;min-height:48px}
+#timer{height:8px;background:var(--ice);border-radius:4px;margin:0 0 14px;overflow:hidden}
+#timer i{display:block;height:100%;width:100%;background:var(--red)}
+.fx{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.fx span{font-weight:800;font-size:14px;padding:5px 10px;border-radius:20px;background:var(--ice)}
+.fx .bad{color:#c8372a}.fx .good{color:#2e8b57}.fx .gold{background:#1c1405;color:var(--gold)}
+.resp{font-size:18px;font-weight:600;border-left:5px solid var(--gold);padding-left:12px;margin:0 0 16px}
+.prog{display:flex;gap:4px;margin:0 0 12px}.prog i{flex:1;height:5px;border-radius:3px;background:var(--ice)}.prog i.on{background:var(--red2)}
+.fine{font-size:13px;color:var(--mut);margin-top:14px}
+.title h1{font-size:clamp(46px,13vw,84px);color:var(--red2);letter-spacing:-.01em}
+.title .sub{font-size:19px;font-weight:600;margin:10px 0 16px}
+.rules{display:grid;gap:6px;margin:0 0 18px;padding:0;list-style:none}
+.rules li{padding-left:22px;position:relative}.rules li::before{content:'';position:absolute;left:0;top:.5em;width:12px;height:12px;border-radius:3px;background:var(--red)}
+.end h1{font-size:clamp(40px,11vw,70px);color:var(--red2)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.stats div{background:var(--ice);border-radius:10px;padding:10px}
+.stats small{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.stats b{font-family:'Bowlby One',sans-serif;font-weight:400;font-size:22px}
+.stats .gold{grid-column:1/-1;background:#1c1405;color:var(--gold)}.stats .gold small{color:#d8c48a}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+@media (max-width:600px),(max-height:780px){
+#scene{height:clamp(120px,22dvh,200px)}
+#ticker{font-size:13px;padding:3px 0}
+#price{top:6px;left:6px;padding:4px 8px}#price b{font-size:17px}
+#mute{top:4px;right:4px}
+#hud{gap:6px;padding:8px 10px 0}
+.m{padding:5px 8px}.m b{font-size:16px}.bar{height:4px;margin-top:3px}
+#vinst{margin:6px 10px 0;padding:4px 10px}#vinst b{font-size:18px}
+main{padding:8px 10px}
+.card{padding:12px 13px}
+.card h2{font-size:23px;margin:2px 0 6px}
+.card p{font-size:15px;line-height:1.4;margin:0 0 8px}
+.prog{margin:0 0 6px}.kick{font-size:13px}
+#timer{height:6px;margin:0 0 8px}
+.opts{gap:7px}.opt{padding:8px 12px;min-height:44px;font-size:15px;line-height:1.3}
+.resp{font-size:16px;line-height:1.4;margin:0 0 10px}
+.fx{gap:5px;margin:0 0 10px}.fx span{font-size:13px;padding:3px 8px}
+.big{padding:10px 20px;font-size:17px;min-height:44px}.ghost{padding:9px 14px;min-height:44px}
+.title h1{font-size:40px}.title .sub{font-size:16px;margin:6px 0 10px}
+.rules{gap:4px;margin:0 0 12px;font-size:15px;line-height:1.35}
+.fine{margin-top:8px}
+.end h1{font-size:30px}.end .fine{display:none}.end .resp{font-size:15px}.end p{margin-top:6px!important}
+.stats{gap:5px;margin:8px 0}.stats div{padding:4px 9px}.stats small{font-size:13px;line-height:1.2}.stats b{font-size:16px}
+}
+@media (max-height:620px){#scene{height:105px}#ticker{display:none}.card{padding:10px 12px}.card h2{font-size:20px}.card p{font-size:14px;margin-bottom:6px}.opt{padding:6px 11px;font-size:14px}.title .sub{font-size:15px}.rules{font-size:14px}.prog{display:none}}
+.in{animation:in .35s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+</style>
+<main><div class="card in title" id="card">
+<div class="kick">Ett satiriskt överlevnadsspel · ca 3 minuter</div>
+<h1>ELCHOCKEN</h1>
+<p class="sub">Vintern är här. Elen är dyr. Planeten måste räddas. Och någon tjänar pengar på allt det här. Gissa vem.</p>
+<ul class="rules">
+<li>12 frågor. 40 sekunder per fråga. Tvekar du, fryser du.</li>
+<li>Håll dig över 5 °C, med pengar och miljösamvete kvar.</li>
+<li>Elbolagens vinst går upp. Oavsett vad du väljer. Det är inte en bugg.</li>
+</ul>
+<button class="big" id="start">Starta vintern</button>
+<p class="fine">Satir. Personer, partier och priser i spelet är påhittade.</p>
+</div></main>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('sv-SE');
+const news=["Elbolag: ”Vi lider med kunderna” – uttalat från nya yachten","Politiker lovar att priserna är tillfälliga, för femte vintern i rad","Kvartspriset: nu kan du få elångest 96 gånger per dygn i stället för 24","Studie: att kolla elpriset i appen drar mer ström än man sparar","Tyskland tackar för den svenska elen – skickar ett vykort","Expert: lösningen är att använda mindre el. Och mindre värme. Och mindre liv","Familj i Hässleholm flyttar ut i friggeboden – ”den är isolerad med frigolit”","Elbolagets VD om bonusen: ”Den är också tillfällig. Varje år.”","Ny trend: svenskar kramar varandra för värmens skull – socialtjänsten förvirrad","Vindkraftverk i Norrland står still: ”För kallt för att jobba”, meddelar de"];
+$('tk').textContent=news.join('   ✦   ');
+
+const Q=[
+{k:"14 december · −19 °C",h:"Välkommen till vintern",p:6.47,q:"Elpriset i SE4 är 6,47 kr/kWh. Ditt hus är eluppvärmt, för på 80-talet sa staten att det var framtiden. Det är det fortfarande. För elbolaget.",c:[
+["Skruva upp till 21 grader",{t:3,p:-2500,m:-8,v:4},"Varmt och skönt! Elbolagets VD tackar och beställer en till Tesla. Till sin hund."],
+["Tre tröjor och mössa inomhus",{t:-2,m:6,v:1},"Klimatsmart! Elbolaget höjer ändå din månadsavgift, eftersom du ”förbrukar för lite för att vara lönsam”."],
+["Elda Billy-hyllan i kaminen",{t:2,p:-200,m:-10,v:1},"Hyllan gav 40 minuter värme. Miljöpolisen har noterat partikelutsläppet. Du hittade fortfarande inte de sista skruvarna."]]},
+{k:"Omröstning",h:"Reaktorn",p:4.85,q:"Partiet för Tillfälliga Lösningar vill stänga ännu en reaktor. ”Vi har ju vindkraft!” säger talespersonen. Det är vindstilla och −22.",c:[
+["Rösta JA – för planeten!",{t:-3,m:12,v:5},"Reaktorn stängs. Kvällens el importeras från ett kolkraftverk i Polen. Planeten tackar för… tanken."],
+["Rösta NEJ – jag vill ha el",{t:1,m:-8,v:1},"Du kallas ”atomkramare” i kommentarsfältet. Men du läser kommentarerna i värme."],
+["Avstå – för frusen för att gå till vallokalen",{t:-1,v:2},"Demokratin funkar! Någon annan bestämde. Det blev dyrare."]]},
+{k:"Post",h:"Tackbrevet",p:5.90,q:"Ett kuvert från ditt elbolag: ”Rekordvinst! Tack för att just du gjorde det möjligt. Som tack höjer vi det fasta påslaget.”",c:[
+["Byt elbolag!",{p:-300,v:2},"Grattis! Nya bolaget köper elen på samma börs, till samma pris. Men deras logga är grönare."],
+["Ring kundtjänst",{t:1,v:1},"Kötid 3 h 12 min. Telefonen blev varm mot örat. Bästa värmekällan du haft på veckor."],
+["Köp aktier i elbolaget",{p:-3000,m:-4,v:3},"Kan man inte slå dem… Utdelningen kommer i maj. Du har tekniskt sett betalat dig själv. Med avgift."]]},
+{k:"Elområden",h:"Postnummerlotteriet",p:5.10,q:"I Norrland kostar elen 12 öre. Hos dig i Skåne: 5,10 kr. Samma land, samma vatten, samma Melodifestival.",c:[
+["Flytta till Luleå",{t:-4,p:-1500},"Billig el! Men −34 ute. Du sparade fyra kronor per kWh och förlorade känseln i tårna."],
+["Dra en förlängningssladd 140 mil",{p:-2200,m:-3,v:1},"Du fick en faktura för ”flaskhalsintäkter”. Fråga inte vad det är. Ingen vet. Alla får betala."],
+["Acceptera – det är marknaden",{p:-1000,v:3},"Marknaden tackar. Marknaden har aldrig frusit."]]},
+{k:"Telefonen ringer",h:"Solidaritetssamtalet",p:7.70,q:"Bryssel-Bertil från EU: ”Tyskland har stängt sin kärnkraft och det blåser inte där heller. Vi behöver er el. Solidaritet!”",c:[
+["Skicka elen söderut",{t:-3,m:5,v:6},"Elen åker till Tyskland. Ditt pris anpassas till Tysklands. Det kallas ”en gemensam marknad”. Den är gemensam åt ett håll."],
+["Dra ur kabeln till Tyskland",{t:2,p:-1500,m:-6},"EU-böter: 1 500 kr. Plus en strängt formulerad PDF på 380 sidor."],
+["Kräv värmen tillbaka – i korv",{t:1,p:-200,v:2},"Du fick en bratwurst. Den var ljummen. Precis som EU:s engagemang för svenska elkunder."]]},
+{k:"Regeringen meddelar",h:"Elstödet",p:3.40,q:"Elstöd är på väg! Det betalas ut om åtta månader, i juli, baserat på förra årets förbrukning, via en blankett på Försäkringskassans fjärde undersida.",c:[
+["Ansök direkt",{p:600,v:2},"Du fick 600 kr. Grannen med uppvärmd pool och vinkällare fick 14 000. Rättvisa är relativt."],
+["Värm upp nu – stödet täcker ju",{t:3,p:-2500,v:3},"Stödet täckte 11 %. Elbolaget hade redan räknat in det i prognosen. Pengarna gick ett varv och landade hos dem."],
+["Strunta i det",{t:-1},"Pengarna du inte tog blev utdelning till staten. Som äger största elbolaget. Som tog betalt av dig. Vänta lite…"]]},
+{k:"Morgonpendlingen",h:"Limmet",p:8.15,q:"Aktivister har limmat fast sig på motorvägen. Krav: stäng all kraft som inte är sol eller vind. Nu. I december. Solen går upp 08:45 och ner 15:30.",c:[
+["Lim fast dig bredvid dem",{t:-2,m:15},"Limmet stelnade i kylan. Du sitter kvar till mars. Extremt klimatneutralt."],
+["Bjud hem dem på värme",{t:-1,p:-400,m:4},"De vägrade – ditt hus värms med ”smutsig nätel”. De gick hem till sin lägenhet med fjärrvärme från sopförbränning."],
+["Fråga var deras mobilladdning kommer ifrån",{m:-6,v:1},"Svar: ”Solpaneler.” Klockan är 21:00. Du är nu blockerad på tre plattformar."]]},
+{k:"Notis från appen",h:"Det smarta tipset",p:0.42,q:"Elbolagets app: ”Smart tips! Duscha 03:15 när kvartspriset är lägst. Kör tvättmaskinen 04:00. Sov när du är död.”",c:[
+["Ställ väckarklockan på 03:10",{t:1,p:300},"Du sparade 4,20 kr. Du ser ut som ett spöke. Appen ger dig en guldstjärna."],
+["Duscha kallt mitt på dagen",{t:-3,m:6},"Elbolaget skickar ett pressmeddelande: ”Svenskarna har blivit energismarta.” Du har blivit blå."],
+["Sluta duscha",{m:10},"Klimatsmart! Kollegorna började jobba hemifrån. Frivilligt. Du har sparat energi på hela kontoret."]]},
+{k:"Garaget",h:"Elbilen",p:6.60,q:"För tre år sen sa alla: köp elbil och rädda planeten. Nu kostar det mer att ladda till Ullared än hela Ullared-handeln.",c:[
+["Ladda ändå",{p:-1200,m:4,v:2},"Planeten räddades med 0,0000001 %. Elbolaget räddades med 100 %."],
+["Sälj bilen, köp häst",{t:1,p:2000,m:-4},"Hästen värmer bra i hallen. Men metanet! Klimatkalkylatorn skriker. Grannarna också."],
+["Ta bussen",{t:-3,m:8},"Bussen var 40 minuter sen. Den var eldriven. Batteriet tog slut i kylan."]]},
+{k:"Bolagsstämma",h:"Bonusen",p:7.99,q:"Elbolagets VD får 23 miljoner i bonus för ”en exceptionell prisutveckling”. Du får ställa en fråga från golvet.",c:[
+["Applådera – han har slitit",{m:-2,v:4},"Han förklarar att höga priser är ”en viktig signal till marknaden”. Signalen tas emot. På ditt konto."],
+["Kasta en frusen kanelbulle",{t:1,p:-500},"Träff! Bullen studsade. Vakterna fakturerade dig för städning. VD:n åt upp bullen."],
+["Varför så dyrt när det kostar lite att producera?",{v:3},"Svar: ”Marginalprissättning.” – Vad betyder det? – ”Att vi tjänar mer.” Ovanligt ärligt, faktiskt."]]},
+{k:"24 december · 14:58",h:"Julafton",p:11.20,q:"Kalle Anka börjar om två minuter. Elpriset: 11,20 kr/kWh, eftersom det är julafton och ”efterfrågan är hög”. God jul från marknaden.",c:[
+["TV:n på – traditionen är helig",{p:-900,v:3},"En timmes tecknat kostade ungefär lika mycket som julmaten. Värt det. Typ."],
+["Mys vid stearinljus",{t:1,m:-3},"47 ljus gav 3 grader. Brandvarnaren har ingen ström. Så romantiskt."],
+["Fira hos svärmor – hon har bergvärme",{t:4},"Varmt! Svärmor undrar varför du bara hör av dig när det är kallt. Hon har en poäng."]]},
+{k:"Finalen",h:"Det stora löftet",p:9.30,q:"Politikerna lovar: ”De höga priserna är tillfälliga.” Det har de sagt varje vinter sedan 2021. Nu bestämmer du framtiden.",c:[
+["Tro på dem – en gång till",{m:2,v:5},"Klassiker. Nästa vinter blir priserna tillfälligt ännu högre. Tillfälligt för alltid."],
+["Bygg ett kärnkraftverk i garaget",{t:6,p:-4000,m:-15},"Garaget lyser svagt grönt. Du har el till hela kvarteret. Strålsäkerhetsmyndigheten är på väg. Men du är varm."],
+["Emigrera till Norge",{t:2,p:-3000},"Norrmännen har fast elpris, betalt med oljepengar. Att du flydde svensk vattenkraft till norsk olja värmer nästan."]]}
+];
+
+let S,qi,timer,tLeft,muted=false,ac=null,locked=false;
+const card=$('card');
+
+// ---------- sound ----------
+function tone(f,d,type='sine',vol=.08,delay=0){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,ac.currentTime+delay);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+delay+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+delay);o.stop(ac.currentTime+delay+d)}catch(e){}}
+const kaching=()=>{tone(1318,.12,'square',.05);tone(1760,.35,'square',.05,.09)};
+const brr=()=>{tone(110,.4,'sawtooth',.06);tone(98,.5,'sawtooth',.05,.15)};
+const click=()=>tone(520,.06,'triangle',.07);
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'TYST':'LJUD'};
+
+// ---------- scene ----------
+function scene(){
+ const t=S.t,cold=Math.max(0,Math.min(1,(18-t)/14));
+ $('frostR').setAttribute('opacity',(cold*.9).toFixed(2));
+ const warm=Math.max(0,Math.min(1,(t-4)/16));
+ const lerp=(a,b)=>Math.round(a+(b-a)*warm);
+ $('win').setAttribute('fill',`rgb(${lerp(110,255)},${lerp(145,207)},${lerp(180,107)})`);
+ $('wglow').setAttribute('opacity',warm.toFixed(2));
+ $('smoke').setAttribute('opacity',(warm*.85).toFixed(2));
+ $('hat').style.display=t<16?'':'none';
+ $('blank').style.display=t<11?'':'none';
+ $('ice').setAttribute('opacity',Math.min(1,cold*1.3).toFixed(2));
+ const h=Math.max(2,Math.min(52,(t+5)/30*52));
+ $('merc').setAttribute('y',192-h);$('merc').setAttribute('height',h);
+ $('ttxt').textContent=Math.round(t)+'°';
+ // coin tower
+ const n=Math.min(26,Math.round(S.v/4));let g='';
+ for(let i=0;i<n;i++){const y=204-i*4.6,x=255+Math.sin(i*1.7)*1.5;g+=`<ellipse cx="${x}" cy="${y}" rx="15" ry="3.6" fill="#c78f00"/><ellipse cx="${x}" cy="${y-1.4}" rx="15" ry="3.6" fill="#f2b705" stroke="#a87400" stroke-width=".6"/>`}
+ $('tower').innerHTML=g;
+ $('ceo').setAttribute('transform',`translate(255 ${204-n*4.6-16})`);
+ $('flow').style.strokeDashoffset='0';
+}
+// cable flow animation + snow
+const cv=$('snow'),cx=cv.getContext('2d');let flakes=[],off=0;
+function size(){cv.width=cv.clientWidth*devicePixelRatio;cv.height=cv.clientHeight*devicePixelRatio}
+size();addEventListener('resize',size);
+for(let i=0;i<110;i++)flakes.push({x:Math.random(),y:Math.random(),r:Math.random()*2+.6,s:Math.random()*.5+.3,w:Math.random()*6});
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function loop(ts){
+ const W=cv.width,H=cv.height,k=devicePixelRatio,storm=S?1+Math.max(0,(14-S.t)/6):1;
+ cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.85)';
+ for(const f of flakes){f.y+=f.s*.0025*storm;f.x+=Math.sin(ts/900+f.w)*.0006+.0004*storm;if(f.y>1){f.y=-.02;f.x=Math.random()}if(f.x>1)f.x=0;cx.beginPath();cx.arc(f.x*W,f.y*H,f.r*k,0,7);cx.fill()}
+ off-=.6;$('flow').style.strokeDashoffset=off;
+ if(!still)requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ---------- HUD ----------
+function hud(fx){
+ $('hT').textContent=(Math.round(S.t*10)/10).toString().replace('.',',')+'°C';
+ $('hP').textContent=fmt(S.p)+' kr';
+ $('hM').textContent=Math.round(S.m)+' %';
+ $('hV').textContent=(S.v+38).toFixed(1).replace('.',',')+' mdr kr';
+ $('bT').style.width=Math.max(0,Math.min(100,(S.t-4)/18*100))+'%';
+ $('bP').style.width=Math.max(0,Math.min(100,S.p/22000*100))+'%';
+ $('bM').style.width=Math.max(0,Math.min(100,S.m))+'%';
+ if(fx){$('vinst').classList.remove('pop');void $('vinst').offsetWidth;$('vinst').classList.add('pop')}
+ scene();
+}
+
+// ---------- flow ----------
+function start(){click();S={t:20,p:22000,m:50,v:0,picks:[],bills:0};qi=0;$('hud').hidden=false;$('vinst').hidden=false;hud();ask()}
+function prog(){return `<div class="prog">${Q.map((_,i)=>`<i class="${i<=qi?'on':''}"></i>`).join('')}</div>`}
+function ask(){
+ locked=false;const q=Q[qi];
+ $('pv').textContent=q.p.toFixed(2).replace('.',',')+' kr';
+ const pr=$('price');pr.classList.remove('spike');void pr.offsetWidth;if(q.p>7)pr.classList.add('spike');
+ card.className='card in';
+ card.innerHTML=`${prog()}<div class="kick">Fråga ${qi+1} av ${Q.length} · ${q.k}</div><h2>${q.h}</h2><p>${q.q}</p><div id="timer"><i id="ti"></i></div><div class="opts">${q.c.map((c,i)=>`<button class="opt" data-i="${i}">${c[0]}</button>`).join('')}</div>`;
+ card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+ tLeft=40;clearInterval(timer);
+ const ti=$('ti');
+ timer=setInterval(()=>{tLeft-=.1;ti.style.width=(tLeft/40*100)+'%';if(tLeft<=5&&Math.abs(tLeft%1)<.1)tone(880,.05,'square',.03);if(tLeft<=0){clearInterval(timer);pick(-1)}},100);
+ document.querySelector('main').scrollTop=0;
+}
+function pick(i){
+ if(locked)return;locked=true;clearInterval(timer);click();
+ const q=Q[qi];let e,r,label;
+ if(i<0){e={t:-2,v:2};r="Du tvekade. Under tiden ändrades kvartspriset fyra gånger och värmen smet ut genom brevinkastet.";label='(Tiden tog slut)'}
+ else{[label,e,r]=q.c[i]}
+ const bill=Math.round(q.p*220/10)*10;
+ const d={t:(e.t||0)-1,p:(e.p||0)-bill,m:e.m||0,v:(e.v||0)+q.p*.5};
+ S.t+=d.t;S.p+=d.p;S.m=Math.max(0,Math.min(100,S.m+d.m));S.v+=d.v;S.bills+=bill;S.picks.push(label);
+ hud(true);kaching();if(d.t<0)setTimeout(brr,350);
+ try{if(d.t<-2&&navigator.vibrate)navigator.vibrate(120)}catch(x){}
+ const chip=(txt,cls)=>`<span class="${cls}">${txt}</span>`;
+ const sg=n=>(n>0?'+':'−')+fmt(Math.abs(n));
+ let fx='';
+ fx+=chip(`Värme ${d.t>0?'+':'−'}${Math.abs(d.t)}°`,d.t>=0?'good':'bad');
+ fx+=chip(`Elräkning −${fmt(bill)} kr`,'bad');
+ if(e.p)fx+=chip(`Val ${sg(e.p)} kr`,e.p>0?'good':'bad');
+ if(d.m)fx+=chip(`Miljö ${d.m>0?'+':'−'}${Math.abs(d.m)}`,d.m>0?'good':'bad');
+ fx+=chip(`Elbolagen +${d.v.toFixed(1).replace('.',',')} mdr`,'gold');
+ const end=check(),last=qi===Q.length-1;
+ card.className='card in';
+ card.innerHTML=`${prog()}<div class="kick">Du valde: ${label}</div><p class="resp">${r}</p><div class="fx">${fx}</div><button class="big" id="nx">${end||last?'Se hur det gick':'Nästa fråga'}</button>`;
+ if(d.t<-2)card.classList.add('shake');
+ $('nx').onclick=()=>{if(end||last)finish(end);else{qi++;ask()}};
+ $('nx').focus({preventScroll:true});
+}
+function check(){if(S.t<=5)return 'frozen';if(S.p<=0)return 'broke';if(S.m<=0)return 'pariah';return null}
+const ENDS={
+ frozen:["Du frös ihjäl","Men med ett utmärkt klimatavtryck. Din kropp lagrar nu kol i −19 grader. Elbolaget skickade en sista faktura – till dödsboet. Med påminnelseavgift."],
+ broke:["Personlig konkurs","Kronofogden har tagit soffan, tv:n och elementen. Elbolaget skickade ett tackkort. Det var tryckt på återvunnet papper. För miljön."],
+ pariah:["Klimatparia","Du har uteslutits ur alla grannskapsgrupper på Facebook. Någon har limmat fast sig på din uppfart. Men du är varm. Skamset varm."],
+ hero:["Klimathjälte (fryst)","Du överlevde och räddade planeten med 0,0003 %. Dina tår är fortfarande blå. Elbolaget har döpt ett kontorsrum efter dig: ”Den nöjda kunden”."],
+ fav:["Elbolagets favoritkund","Du överlevde i värme. Du har personligen finansierat en ny vinge på VD:ns sommarhus. Det finns en plakett. Den är varm."],
+ surv:["Du överlevde vintern","Med lite värme, lite pengar och lite samvete. Grattis. Nästa vinter är redan prissatt."]};
+function finish(end){
+ clearInterval(timer);$('hud').hidden=true;$('vinst').hidden=true;
+ let k=end||(S.m>=70?'hero':S.t>=16?'fav':'surv');
+ const [h,txt]=ENDS[k];
+ if(end)brr();else{kaching();setTimeout(kaching,250)}
+ const vin=(S.v+38).toFixed(1).replace('.',',');
+ const share=`ELCHOCKEN: ${h}. ${Math.round(S.t)}°C inne, ${fmt(S.p)} kr kvar, miljösamvete ${Math.round(S.m)} %. Elbolagens vinst: ${vin} miljarder. Gissa vem som vann.`;
+ card.className='card in end';
+ card.innerHTML=`<div class="kick">${end?'Spelet slut efter fråga '+(qi+1):'Våren kom till slut'}</div><h1>${h}</h1><p style="margin-top:12px">${txt}</p>
+ <div class="stats">
+ <div><small>Inomhus</small><b>${Math.round(S.t)}°C</b></div>
+ <div><small>Plånbok</small><b>${fmt(S.p)} kr</b></div>
+ <div><small>Miljösamvete</small><b>${Math.round(S.m)} %</b></div>
+ <div><small>Betalt i elräkningar</small><b>${fmt(S.bills)} kr</b></div>
+ <div class="gold"><small>Elbolagens vinst medan du valde</small><b>${vin} miljarder kr</b></div>
+ </div>
+ <p class="resp">Den enda som vann, oavsett dina val: elbolaget. Det var hela poängen.</p>
+ <div class="row"><button class="big" id="again">Spela igen</button><button class="ghost" id="cp">Kopiera resultat</button></div>
+ <p class="fine">Satir. Personer, partier och priser i spelet är påhittade.</p>`;
+ $('again').onclick=start;
+ $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(share);$('cp').textContent='Kopierat!'}catch(x){$('cp').textContent='Gick inte att kopiera'}};
+ document.querySelector('main').scrollTop=0;
+}
+$('start').onclick=start;
+S={t:20,p:22000,m:50,v:0};scene();S=null;
+}
+</script>
+</body>
+</html>
